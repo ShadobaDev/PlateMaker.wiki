@@ -28,14 +28,27 @@ project-wide grade equals a per-page one — which is what lets it be project-wi
 ### `StripOverlay` *(optional processing step — strip domain)*
 ```
 uid        : uid        // "ovl-…", minted by ProjectItem::addOverlay()
-bitmapPath : string     // absolute path to the consumer-rasterised RGBA bitmap (lib never copies it)
+assetPath  : string     // absolute path to the consumer's artwork — PNG or SVG (lib never copies it)
 sha256     : string     // content hash — feeds dedup + staleness
-x, y       : int        // top-left placement in strip coordinates
+x, y       : int        // top-left placement, in the pixels the overlay was authored at
 enabled    : bool       // per-overlay toggle
 blend      : BlendMode  // Over (default) | Multiply | Screen | Overlay | Darken | Lighten
 ```
 Positioned in the continuous strip's coordinates, so one overlay can straddle a slice cut and lands on
 both slices (§7). Treated as a resource inventory parallel to input files (see `ProjectItem`).
+
+**Raster or vector.** libvips dispatches on content, so a PNG loads through its own loader and an SVG
+through librsvg; neither the compositor nor its caller has to know which arrived. A vector asset is the
+better choice for authored text and bubbles, because it answers a re-profiled chapter with a genuine
+re-render rather than a resample — and an SVG carries only resolved geometry, so this does not put a
+text engine in the library.
+
+**Re-profiling.** Placement and artwork are both in pixels, so both mean something only relative to a
+target width. `ProjectItem::overlayAuthoredWidth` records the width they were authored at; the render
+derives `scale = targetWidth / overlayAuthoredWidth` and applies it to the artwork
+(`StripOverlayCompositor::rasterizeOverlays()`) and the placement (`resolveOverlayAnchors()`) together —
+one number, two call sites, because the right size at the old coordinates is worse than either mistake
+alone. `0` means "authored at this render's own target width", the no-op every project starts at.
 
 ### Optional processing steps (two seams)
 
