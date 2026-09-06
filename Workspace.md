@@ -1,0 +1,141 @@
+# Foundation 1 — Building a workspace
+
+A **workspace** is the unit a user opens and saves: one JSON file holding the profile palettes and
+every project made with them. It is deliberately self-contained and path-agnostic — the library never
+decides where it lives, which is what lets a consumer put it on a synced drive, beside the artwork, or
+anywhere else.
+
+This page covers what a workspace holds, how it is serialised and repaired on load, and the file and
+directory conventions around it.
+
+![Workspace and project model](https://raw.githubusercontent.com/wiki/ShadobaDev/PlateMaker/diagrams/class-workspace-project-model.svg)
+
+---
+
+#### `WorkspaceSerializer`
+- Reads and writes `Workspace` to/from JSON via nlohmann/json
+- File includes a `"version"` field (start at `1`) for future migration
+- On load: if version < current, run migration chain
+- Persists `processedFiles` map (SHA-256 + sourceMap) for incremental processing
+
+### `CanvasProfile`
+```
+id            : uid       // stable identifier — never changes after creation
+name          : string    // e.g. "Webtoon 4-page" or "Marvel Standard" (future)
+canvasSize    : Size      // full canvas including margins, e.g. 1600×10240
+margins       : Margins   // top/right/bottom/left in px
+safeArea      : Size      // computed: canvasSize minus margins (read-only)
+visualColour  : RGBA      // template overlay colour, e.g. #FF69B4 at 50% alpha
+```
+
+### `OutputProfile`
+```
+id              : uid         // stable identifier — never changes after creation
+name            : string      // e.g. "Webtoon Standard"
+targetWidth     : int         // e.g. 800
+sliceHeight     : int         // e.g. 1280
+lastSlicePolicy : enum        // CROP | PAD_WHITE | KEEP_AS_IS
+outputFormat    : enum        // PNG | JPEG | WEBP
+jpegOptions     : JpegOptions // only used when outputFormat == JPEG
+startIndex      : int         // output file numbering start, default 1
+```
+
+### `JpegOptions`
+```
+quality       : int   // 1–95, default 90
+subsampling   : enum  // YUV_444 | YUV_422 | YUV_420
+optimize      : bool  // default true
+progressive   : bool  // default false
+```
+
+### Per-format options
+
+Format and its encoding options belong to the **`OutputProfile`** (the reusable,
+per-project-selected output config referenced by `ProjectItem.outputProfileId`) —
+not a separate per-project field. `OutputProfile` carries one option struct per
+format; `ImageIO::encode()` applies the one matching `outputFormat`.
+
+### `PngOptions`
+```
+compression  : int   // 0–9 zlib level, default 6
+interlaced   : bool  // Adam7 interlacing, default false
+```
+
+### `WebpOptions`
+```
+quality      : int   // 0–100, default 80 (ignored when lossless)
+lossless     : bool  // default false
+effort       : int   // 0–6 compression/method effort, default 4
+```
+
+The GUI Output tab edits these on the project's selected profile inline
+(`groupBoxPNG`/`groupBoxJPG`/`groupBoxWebP`); the same profile is also editable via
+Manage Output Profiles.
+
+### Output size estimation / platform limits (proposed)
+
+Distribution platforms cap output size — e.g. Webtoon: **≤ 2 MB per slice**,
+**≤ 25 MB per chapter**. The pipeline should be able to **estimate** average and
+maximum slice size and total batch size *before* a run (from canvas/scaling/slice
+geometry and the chosen encoder settings) and/or **report** actual sizes *after*.
+The lib is the natural owner of the estimate (it knows geometry + encoding); the
+GUI surfaces it and warns when a cap would be exceeded. Tracked in both
+`docs/TODO.md` files.
+
+### `Workspace`
+```
+version        : int              // schema version, start at 1
+canvasProfiles : CanvasProfile[]  // global palette — all defined profiles
+outputProfiles : OutputProfile[]  // global palette — all defined profiles
+projects       : ProjectItem[]    // each project has its own profile selection
+outputDirectory: string           // workspace-level default (overridden per project)
+```
+
+**Workspace file format:** UTF-8 JSON, saved as `<project-name>.platemaker.json`.
+
+> **Migration note (schema v1 → v2):** Earlier builds stored `activeCanvasProfileName`
+> and `activeOutputProfileName` at workspace level, plus a flat `pages: PageItem[]` list
+> and a top-level `stripDirty`/`processedFiles`.  These fields are replaced by
+> `ProjectItem` in schema v2.  The `WorkspaceSerializer` migration chain must convert
+> old documents by wrapping the flat page list into a single `ProjectItem` and resolving
+> the active profile names to profile ids.
+
+`ProjectItem.stripDirty` is set to `true` whenever: page order changes, a page is
+added/removed, or the project's `outputProfileId` changes.  When `true`, the entire
+strip for that project is reprocessed regardless of individual file hashes.
+
+---
+
+## File & Directory Conventions
+
+```
+platemaker/
+├── CMakeLists.txt
+├── CMakePresets.json              # windows-msvc, linux-gcc, windows-mingw presets
+├── vcpkg.json                     # manifest: vips, nlohmann-json, gtest
+├── lib/                           # libplatemaker — Core + Infrastructure (zero Qt)
+│   ├── cmake/                     # CMake package config template
+│   ├── include/platemaker/
+│   └── src/
+├── cli/                           # platemaker binary
+├── tests/                         # Unit tests (mock ImageIO)
+└── docs/
+    └── SPECIFICATION.md
+```
+
+Output files:
+```
+<outputDirectory>/
+  output_001.png
+  output_002.png
+  ...
+```
+
+Workspace: `<project-name>.platemaker.json` (user-chosen location).  
+Cache: `.platemaker-cache/` sibling to `.platemaker.json` (auto-created, safe to delete).
+
+---
+
+---
+
+**See also:** [[Home]] &middot; [[Workspace]] &middot; [[Project]] &middot; [[Render]] &middot; [[Preview]] &middot; [[Canvas-Profiles]] &middot; [[Processing-Steps]] &middot; [[Components]] &middot; [[CLI]] &middot; [[Platform]] &middot; [[Roadmap]] &middot; [[Diagrams]]

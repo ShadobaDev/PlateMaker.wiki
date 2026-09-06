@@ -57,3 +57,7 @@ the resulting `.drawio.svg` to the wiki: that single file renders inline on GitH
 losslessly in draw.io, so there is no separate source to keep in step.
 
 The `.drawio` files here stay the source of truth and the thing to review.
+
+---
+
+**See also:** [[Home]] &middot; [[Workspace]] &middot; [[Project]] &middot; [[Render]] &middot; [[Preview]] &middot; [[Canvas-Profiles]] &middot; [[Processing-Steps]] &middot; [[Components]] &middot; [[CLI]] &middot; [[Platform]] &middot; [[Roadmap]]
