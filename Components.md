@@ -84,6 +84,18 @@ struct SliceResult {
   (`vips_maplut` for curves, `vips_linear`, luminance recomb for saturation), no Qt.
 
 #### `StripOverlayCompositor` *(optional processing step — strip domain)*
+
+Rasterises overlay assets and composites the ones intersecting a slice onto it. **Format-agnostic:**
+`rasterizeOverlays(overlays, scale)` resolves the loader with `vips_foreign_find_load()` before opening
+the file, so an SVG re-renders sharp at `scale` through librsvg while a raster is resampled — `scale` is
+not a shared loader option and passing it to `pngload` fails outright.
+
+Three calls exist for consumers rather than for the render itself, because a preview must show what the
+render will bake rather than an approximation of it: `rasterizeOverlay()` (one asset → `PixelBuffer`),
+`rasterizeOverlayRgba()` and `rasterizeSvgRgba()` (→ `OverlayRaster`: plain straight-alpha RGBA bytes,
+for a consumer with no libvips of its own). The SVG form takes the document **in memory**, so a preview
+never depends on a file having been written and read back — unreliable on a synced drive immediately
+after a write.
 - Input: an output slice + its `stripTopY` + the loaded overlays; Output: the slice with overlays composited
 - `load()` decodes each `StripOverlay` bitmap once (promoted to RGBA); `apply()` composites the overlays
   whose strip-Y span intersects the slice, at `(x, y − stripTopY)`, using each overlay's `BlendMode`
