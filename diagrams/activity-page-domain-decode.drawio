@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram name="Page domain - decode" id="page-domain---decode">
-        <mxGraphModel dx="1966" dy="706" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1580" math="0" shadow="0">
+        <mxGraphModel dx="152" dy="705" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1580" background="#FFFFFF" math="0" shadow="1">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -202,13 +202,13 @@
                 <mxCell id="n2" value="Why the result is always RGBA8888&#xa;&#xa;sRGB is 8-bit by definition in libvips, so the colourspace call&#xa;settles both space and depth; addalpha then fixes the band count.&#xa;Both are no-ops for a page that already is 8-bit sRGB RGBA.&#xa;&#xa;The narrowing is for the caller&#39;s convenience — the committed&#xa;render still keeps the source&#39;s own format." style="shape=note;whiteSpace=wrap;html=1;size=14;verticalAlign=top;align=left;spacingLeft=6;" parent="1" vertex="1">
                     <mxGeometry x="490" y="1110" width="390" height="130" as="geometry"/>
                 </mxCell>
-                <mxCell id="3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 8;" edge="1" parent="1" source="t3" target="2">
+                <mxCell id="3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 8;" parent="1" source="t3" target="2" edge="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="690" y="1300" as="sourcePoint"/>
                         <mxPoint x="690" y="1435" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="2" value="" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                <mxCell id="2" value="" style="rhombus;whiteSpace=wrap;html=1;" parent="1" vertex="1">
                     <mxGeometry x="668" y="1348" width="44" height="36" as="geometry"/>
                 </mxCell>
                 <mxCell id="e_noprof__m_plan" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jumpStyle=arc;" parent="1" source="noprof" target="m_plan" edge="1">
@@ -218,6 +218,15 @@
                             <mxPoint x="890" y="790"/>
                         </Array>
                     </mxGeometry>
+                </mxCell>
+                <mxCell id="4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry width="40" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry y="1520" width="40" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="960" width="40" height="40" as="geometry"/>
                 </mxCell>
             </root>
         </mxGraphModel>

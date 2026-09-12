@@ -86,9 +86,15 @@ struct SliceResult {
 #### `StripOverlayCompositor` *(optional processing step — strip domain)*
 
 Rasterises overlay assets and composites the ones intersecting a slice onto it. **Format-agnostic:**
-`rasterizeOverlays(overlays, scale)` resolves the loader with `vips_foreign_find_load()` before opening
-the file, so an SVG re-renders sharp at `scale` through librsvg while a raster is resampled — `scale` is
-not a shared loader option and passing it to `pngload` fails outright.
+`rasterizeOverlayAtWidth()` resolves the loader with `vips_foreign_find_load()` before opening the file,
+so an SVG re-renders sharp through librsvg while a raster is resampled — the loaders take a *ratio*, not
+a target width (and `scale` is svgload-only; passing it to `pngload` fails outright), so it probes the
+asset's natural width once and renders at the ratio that lands on the one asked for.
+
+`rasterizeOverlays()` takes `Models::PlacedOverlay` — already resolved to absolute strip pixels by
+`Models::resolveOverlayAnchors()`, each carrying its own rendered width. Size and placement therefore
+come out of one call against one target width and cannot disagree; there is no scale for a caller to
+remember to pass to two functions.
 
 Three calls exist for consumers rather than for the render itself, because a preview must show what the
 render will bake rather than an approximation of it: `rasterizeOverlay()` (one asset → `PixelBuffer`),
