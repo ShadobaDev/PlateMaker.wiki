@@ -43,12 +43,13 @@ better choice for authored text and bubbles, because it answers a re-profiled ch
 re-render rather than a resample — and an SVG carries only resolved geometry, so this does not put a
 text engine in the library.
 
-**Re-profiling.** Placement and artwork are both in pixels, so both mean something only relative to a
-target width. `ProjectItem::overlayAuthoredWidth` records the width they were authored at; the render
-derives `scale = targetWidth / overlayAuthoredWidth` and applies it to the artwork
-(`StripOverlayCompositor::rasterizeOverlays()`) and the placement (`resolveOverlayAnchors()`) together —
-one number, two call sites, because the right size at the old coordinates is worse than either mistake
-alone. `0` means "authored at this render's own target width", the no-op every project starts at.
+**Re-profiling is a no-op on the record.** Placement and artwork width are stored as fractions of the
+render's target width (`xFrac`, `yFrac`, `wFrac`), so `0.42` means the same place at 800 px and at
+1600 px and there is no authored width to record, carry or lose. `resolveOverlayAnchors()` turns the
+fractions into absolute strip pixels against the width in hand and returns `PlacedOverlay`, which the
+compositor draws — one conversion, one call, so size and placement cannot be derived from two different
+scales. `wFrac == 0` means "the asset's own pixel size", which is what artwork placed without a stated
+size wants.
 
 ### Optional processing steps (two seams)
 
