@@ -13,7 +13,6 @@ is what lets the steps be added to a released pipeline without invalidating anyo
 
 ### `ColourCorrection` *(optional processing step — page domain)*
 ```
-enabled           : bool             // master toggle; false = no colour work (byte-identical output)
 iccToSRGB         : bool             // convert to sRGB via the embedded ICC profile (P3→sRGB gamut fix)
 curves            : ColourCurves     // per-channel master + R/G/B tone curves (empty = identity)
 brightness        : float            // additive lift, ~[-1,1]; 0 = no change
@@ -24,6 +23,14 @@ excludedInputUids : string[]         // input uids this grade skips (e.g. a titl
 `ColourCurves` holds four `CurvePoint[]` (`master`, `r`, `g`, `b`); a `CurvePoint` is `{ x, y }` in
 normalised [0,1]. The effective map is `channelCurve(masterCurve(v))`. Point operations, so a
 project-wide grade equals a per-page one — which is what lets it be project-wide yet allow exclusions.
+
+**There is no master toggle: a neutral grade is no grade.** `isNeutral(cc)` — every knob at its
+no-change value and no curve points — is the single test the pipeline gates on, the staleness
+signature gates on, and a consumer previewing the grade gates on, so none of them can answer "is this
+project graded" differently. It is what keeps an ungraded project byte-identical to a build without
+this step. A stored flag beside the values could disagree with them, and a consumer would then have
+two answers and no rule for which wins; switching a grade off is resetting it. `excludedInputUids` is
+not consulted — excluding pages from a grade that changes nothing excludes them from nothing.
 
 ### `StripOverlay` *(optional processing step — strip domain)*
 ```
