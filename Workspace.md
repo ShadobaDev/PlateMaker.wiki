@@ -17,6 +17,22 @@ directory conventions around it.
 - File includes a `"version"` field (start at `1`) for future migration
 - On load: if version < current, run migration chain
 - Persists `processedFiles` map (SHA-256 + sourceMap) for incremental processing
+- **Paths relative to the workspace file.** The model holds every path absolute; the relative form exists
+  only in the file, translated by the serializer — the one piece of code that knows where the file is —
+  so a workspace folder can be moved, renamed or zipped and still open:
+  - An overlay whose asset lies inside the file's folder is written with **both** `assetPath` (absolute,
+    as always) and `assetPathRelative`. On load the relative one wins when it names a file that exists;
+    otherwise the absolute path stands. A reader from before the key ignores it and keeps using the
+    absolute path, so the change is additive and the schema version is unchanged.
+  - A path with **no root at all** (`overlays/x.svg`, `pages/001.png`) is read against the file's folder,
+    in an overlay's `assetPath`, an input's `filePath` and an output's `sourceMap` (which records the
+    input's `filePath` verbatim and is matched against it as a string, so the two are read alike).
+    Neither this library nor its consumers write such paths — the CLI and the GUI store absolute ones —
+    so this is for hand-written or packaged files. A root-relative path (`/tmp/x`) is left alone.
+  - `outputDirectory` is taken as written: a CLI `--output` given relative is resolved against the
+    working directory at render time, and reading it against the folder instead would move the output.
+  - `serialize()` carries no relative keys — it has no location — so change detection, which compares
+    two `serialize()` results, is the same wherever the workspace is saved.
 
 ### `CanvasProfile`
 ```
