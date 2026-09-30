@@ -34,6 +34,26 @@ directory conventions around it.
   - `serialize()` carries no relative keys — it has no location — so change detection, which compares
     two `serialize()` results, is the same wherever the workspace is saved.
 
+#### `WorkspacePackager`
+- Plans a **package**: one root holding the workspace and every file it references, so it opens on
+  another machine with no path fixing. The copy is **the same workspace with its paths rewritten**, not a
+  new one: project, input and overlay uids stay (overlays anchor to input uids, so a page renamed on a
+  clash moves no bubble), and every `sha256` stays, since the bytes are copied, not re-encoded.
+- `plan(workspace, workspaceFilePath)` → `PackagePlan`: the copy's file name and JSON, the files to copy
+  (`source` absolute → `target` in the package), and the referenced files that are not on disk.
+  - Layout: `inputs/` (pages, flat; a name is kept, and gets ` (2)` only on a case-insensitive clash),
+    `overlays/`, `templates/`. A file referenced twice is packed once.
+  - Every path in the copy is rootless, which `load()` reads against the package root — no loader of its
+    own.
+  - **Nothing a render reproduces:** no output files, no output directory (workspace or project), no
+    input directory, none of the render baselines (`outputSignature`, `processingSignature`,
+    `canvasProfileIdsAtRender`, `inputOrderAtRender`), and each input is `Pending` with no
+    `contributesTo`, `lastProcessed` or `thumbnailPath`. A package opens as a workspace not yet rendered.
+  - **A missing file does not stop the plan.** It stays declared in the copy, pointing at the place it
+    would have had (so dropping the file there brings it back), and is listed in `missing`.
+- Two phases: a consumer appends its own `PackageFile`s to the plan — files the model does not name —
+  before it is archived. The library never decides which of a consumer's files belong in a package.
+
 ### `CanvasProfile`
 ```
 id            : uid       // stable identifier — never changes after creation
