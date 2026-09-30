@@ -65,6 +65,14 @@ directory conventions around it.
   - **`package.json` last:** `format`, `library` (name, version), `application` (the consumer's name,
     version and `details` — its own JSON object, recorded as is), `exported` (UTC), `workspace` (the
     copy's file name) and `missing`.
+- `unpack(zipPath, folder, progress, cancel)` → the workspace file and the `PackageManifest` read back:
+  - **A new folder only** — refused if it exists, so nothing is overwritten and it holds one workspace.
+  - **Whole or not at all:** into `<folder>.partial`, renamed at the end; a failure or a cancel removes
+    it (cancel returns `nullopt`). A `.partial` left by a crash is refused, not reused.
+  - **Nothing outside the folder:** an entry with a root or a `..`, one that is not an ordinary file, or
+    two for one name (without case) is refused.
+  - **It must be a package:** `package.json` names a workspace file at the root that was unpacked too.
+    The workspace is not loaded — that is the caller's next step, through `load()` as usual.
 
 ### `CanvasProfile`
 ```
