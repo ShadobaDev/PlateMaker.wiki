@@ -41,8 +41,15 @@ directory conventions around it.
   clash moves no bubble), and every `sha256` stays, since the bytes are copied, not re-encoded.
 - `plan(workspace, workspaceFilePath)` → `PackagePlan`: the copy's file name and JSON, the files to copy
   (`source` absolute → `target` in the package), and the referenced files that are not on disk.
-  - Layout: `inputs/` (pages, flat; a name is kept, and gets ` (2)` only on a case-insensitive clash),
-    `overlays/`, `templates/`. A file referenced twice is packed once.
+  - **Layout: the workspace folder, mirrored.** The library knows no subfolder of a workspace by name, so
+    a file in the folder keeps its path there. Only files from **outside** the folder are given a place —
+    the only names the library chooses: `inputs/` for pages, `external/` for anything else, flat, a file
+    name kept and suffixed ` (2)` only on a case-insensitive clash. The folder's own files are placed
+    first, so nothing from elsewhere displaces one; `package.json` and the workspace file's own name are
+    reserved at the root. A file referenced twice is packed once. An unpacked package is the folder again,
+    so a change of layout is migrated in one place — where the consumer opens a folder.
+  - "In the folder" is decided by `relativeInside()` (`src/infrastructure/file/folder_paths.hpp`), the
+    same function `save()` uses for `assetPathRelative`, on canonical paths.
   - Every path in the copy is rootless, which `load()` reads against the package root — no loader of its
     own.
   - **Nothing a render reproduces:** no output files, no output directory (workspace or project), no
