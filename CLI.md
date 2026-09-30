@@ -34,6 +34,7 @@ platemaker workspace list-output-profiles  --workspace FILE
 
 platemaker workspace list-all-profiles     --workspace FILE   # alias: list-profiles — canvas + output
 platemaker workspace list-projects         --workspace FILE
+platemaker workspace export               --workspace FILE --out PACKAGE.platemaker.zip
 platemaker project create  --workspace FILE --name NAME [--input DIR] [--output DIR]
 platemaker project mod     --workspace FILE --name NAME [--new-name N] [--input DIR] [--output DIR]
                       [--add-canvas-profile NAME] [--rm-canvas-profile NAME] [--output-profile ID]
@@ -72,6 +73,12 @@ profiles `(yours)` and the built-in presets `(preset)`.
 **workspace list-all-profiles** (alias `list-profiles`) — Prints the canvas-profile and
 output-profile listings together in one view; `list-canvas-profiles` and `list-output-profiles`
 each show only their own family.
+
+**workspace export** — Writes a package (`WorkspacePackager`, see Workspace): the workspace and every
+page, overlay and template it uses, in one zip that opens elsewhere as is, with a `package.json`
+manifest. No outputs — rendering the package reproduces them byte for byte. A missing file is a warning
+naming it, not an error. The CLI packs what the model names; fonts and the pictures behind lettered
+pictures are the GUI's to add, so the manifest records `"editable": false`.
 
 **Canvas profile matching during `process`:**  
 See §7.5 for the full algorithm.  In summary: for each input image the library searches

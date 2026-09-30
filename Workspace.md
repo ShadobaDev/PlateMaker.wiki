@@ -47,12 +47,24 @@ directory conventions around it.
     own.
   - **Nothing a render reproduces:** no output files, no output directory (workspace or project), no
     input directory, none of the render baselines (`outputSignature`, `processingSignature`,
-    `canvasProfileIdsAtRender`, `inputOrderAtRender`), and each input is `Pending` with no
-    `contributesTo`, `lastProcessed` or `thumbnailPath`. A package opens as a workspace not yet rendered.
+    `canvasProfileIdsAtRender`, `inputOrderAtRender`), and each input is `Pending` with no `sha256`,
+    `contributesTo`, `lastProcessed` or `thumbnailPath`. An input's `sha256` is the hash its last render
+    saw — `sanitize()` reads a matching one as processed — so kept, a copy with no outputs would look
+    rendered and up to date. An overlay's `sha256` names its content and stays. A package opens as a
+    workspace not yet rendered.
   - **A missing file does not stop the plan.** It stays declared in the copy, pointing at the place it
     would have had (so dropping the file there brings it back), and is listed in `missing`.
 - Two phases: a consumer appends its own `PackageFile`s to the plan — files the model does not name —
   before it is archived. The library never decides which of a consumer's files belong in a package.
+- `write(plan, zipPath, progress, cancel)` archives it (libarchive):
+  - **Checked first:** every target is relative and stays inside the package (no root, no `..`, no `\`),
+    no two collide (case-insensitively), and the consumer's manifest part is a JSON object.
+  - UTF-8 names, flagged as such; ZIP64 where needed. PNG, JPEG and WebP are stored, the rest deflated.
+  - Written to `<zip>.tmp` and renamed over the target only when whole; an error or a cancel removes the
+    temporary file and leaves an existing package untouched. Cancel returns `false`.
+  - **`package.json` last:** `format`, `library` (name, version), `application` (the consumer's name,
+    version and `details` — its own JSON object, recorded as is), `exported` (UTC), `workspace` (the
+    copy's file name) and `missing`.
 
 ### `CanvasProfile`
 ```
