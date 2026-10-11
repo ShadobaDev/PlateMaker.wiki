@@ -117,8 +117,13 @@ createBlank(canvasProfile.canvasSize, backgroundColour)
        PSD: layer "Template" (+ empty "Layer" if templateSettings.emptyLayer), canvasProfile.dpi,
             written by minipsd; a side is capped at 30000 px
 ```
-A template's signature (`canvasSignature()`) covers the canvas, the template colours and `dpi`, so a
-template generated at another resolution reads as outdated.
+A template's signature (`canvasSignature()`) covers the canvas, the template colours, `dpi` and the
+template settings (the format; for a PSD, the empty layer), so a template generated at another
+resolution reads as outdated. A profile tracks one file per format (`CanvasProfile::templates`), each
+checked as its own format by `TemplateGenerator::check()`: the file missing, a *different* profile
+tracking the same file (an identical one may share it), the bytes changed since they were written
+(`sha256`, from the bytes `generate()` wrote — never read back), and each signature field that changed,
+with its old and new value.
 
 ### Incremental processing logic
 ```

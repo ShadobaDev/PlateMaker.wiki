@@ -94,6 +94,16 @@ visualColour  : RGBA      // template overlay colour, e.g. #FF69B4 at 50% alpha
 templateSettings          // how the template is written:
   format      : enum      //   PSD (default) | PNG
   emptyLayer  : bool      //   PSD only: an empty "Layer" above the template, default false
+templates     : [CanvasTemplateInfo]  // the generated files, at most one per format (PNG beside PSD)
+```
+
+### `CanvasTemplateInfo`
+```
+path          : string    // relative to the workspace folder
+format        : enum      // PNG | PSD — what the file is
+fingerprint   : string    // the template's signature when it was generated (canvasSignature)
+sha256        : string    // hash of the bytes written; empty = unknown (migrated from version 2)
+generatedAt   : string    // ISO 8601
 ```
 
 ### `OutputProfile`
