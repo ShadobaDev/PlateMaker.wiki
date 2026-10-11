@@ -88,7 +88,12 @@ name          : string    // e.g. "Webtoon 4-page" or "Marvel Standard" (future)
 canvasSize    : Size      // full canvas including margins, e.g. 1600×10240
 margins       : Margins   // top/right/bottom/left in px
 safeArea      : Size      // computed: canvasSize minus margins (read-only)
+dpi           : double    // resolution the artist draws at, default 300; the template records it,
+                          // the render ignores it (it works in pixels)
 visualColour  : RGBA      // template overlay colour, e.g. #FF69B4 at 50% alpha
+templateSettings          // how the template is written:
+  format      : enum      //   PSD (default) | PNG
+  emptyLayer  : bool      //   PSD only: an empty "Layer" above the template, default false
 ```
 
 ### `OutputProfile`
@@ -101,6 +106,8 @@ lastSlicePolicy : enum        // CROP | PAD_WHITE | KEEP_AS_IS
 outputFormat    : enum        // PNG | JPEG | WEBP
 jpegOptions     : JpegOptions // only used when outputFormat == JPEG
 startIndex      : int         // output file numbering start, default 1
+dpi             : double      // resolution written into every slice, default 72 (all presets: 72);
+                              // PNG pHYs, EXIF for JPEG and WebP — never the inputs' resolution
 ```
 
 ### `JpegOptions`

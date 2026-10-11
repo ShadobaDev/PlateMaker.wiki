@@ -100,14 +100,25 @@ user's pixels are therefore never composited onto a background during assembly, 
 exactly as-is. Alpha is dropped only at **save**, and only for **JPEG**, which cannot represent it
 (`ImageIO::encode()` flattens over white); PNG and WebP preserve the alpha end-to-end.
 
+**Resolution and metadata at save.** Every slice records `OutputProfile::dpi`, whatever its inputs said:
+PNG in pHYs, JPEG and WebP in EXIF (the only place those formats carry it). EXIF is therefore kept on
+save, but the slice is first stripped of every field from its source — camera data, thumbnail,
+orientation — so the EXIF written holds only the resolution and an Orientation of 1. Colour (ICC) is
+kept; XMP and IPTC are not.
+
 ### Template generation pipeline
 ```
-createBlank(canvasProfile.canvasSize, white)
+createBlank(canvasProfile.canvasSize, backgroundColour)
   → drawMarginOverlay(margins, visualColour)
-  → drawSafeAreaBorder()
-  → drawSliceLines(outputProfile.sliceHeight, scaleFactor)
-  → save(outputPath, PNG)
+  → drawSafeAreaBorder()                               // compiled out for now
+  → drawSliceLines(outputProfile.sliceHeight, scaleFactor)  // compiled out for now
+  → save(outputPath, TemplateGenerator::optionsFor(canvasProfile))
+       PNG: one image at canvasProfile.dpi
+       PSD: layer "Template" (+ empty "Layer" if templateSettings.emptyLayer), canvasProfile.dpi,
+            written by minipsd; a side is capped at 30000 px
 ```
+A template's signature (`canvasSignature()`) covers the canvas, the template colours and `dpi`, so a
+template generated at another resolution reads as outdated.
 
 ### Incremental processing logic
 ```
