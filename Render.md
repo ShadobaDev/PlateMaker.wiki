@@ -115,7 +115,7 @@ createBlank(canvasProfile.canvasSize, backgroundColour)
   → save(outputPath, TemplateGenerator::optionsFor(canvasProfile))
        PNG: one image at canvasProfile.dpi
        PSD: layer "Template" (+ empty "Layer" if templateSettings.emptyLayer), canvasProfile.dpi,
-            written by minipsd; a side is capped at 30000 px
+            written by minipsd's libvips plugin (psdsave_layers); a side is capped at 30000 px
 ```
 A template's signature (`canvasSignature()`) covers the canvas, the template colours, `dpi` and the
 template settings (the format; for a PSD, the empty layer), so a template generated at another
