@@ -7,7 +7,7 @@ end-user manual for the Platemaker application lives in the
 Split out of a single 1225-line document once it stopped being readable end to end. The four
 **foundations** are the intended reading order; everything else is reference you consult.
 
-**Applies to:** libplatemaker 0.6.0 (unreleased) and the `platemaker` CLI.
+**Applies to:** libplatemaker 0.6.0 and the `platemaker` CLI.
 
 ## The four foundations
 
@@ -111,7 +111,7 @@ Slice boundaries never need to align with source file boundaries.
 | Image processing | libvips | Multi-threaded, lazy/streaming pipeline, Lanczos3 resampling, low RAM |
 | JSON serialisation | nlohmann/json | Header-only, MIT licence, clean API |
 | Build system | CMake + CMakePresets.json | Standard for C++ cross-platform; preset per platform |
-| Package manager | vcpkg (manifest mode) | vcpkg.json in repo; reproducible on every machine |
+| Dependencies | CMake FetchContent, pinned | libvips (Windows), minipsd-vips and nlohmann/json fetched at a pinned version; Linux takes the system's libvips |
 | File integrity | SHA-256 | Per-input-file hashing for incremental processing |
 | Library distribution | LGPL 3.0 shared library | End users can relink; GUI repo links `.dll`/`.so` via `find_package` |
 

@@ -10,7 +10,8 @@ Command grammar, exit codes and JSON output follow.
 
 ### CLI — `platemaker`
 
-Standalone binary. All commands operate on a workspace JSON file.
+Standalone binary, shipped as `platemaker-cli` (`platemaker-cli.exe`) and named `platemaker` below,
+as its help and `--version` call it. All commands operate on a workspace JSON file.
 
 ```
 platemaker [--help | -h | help]

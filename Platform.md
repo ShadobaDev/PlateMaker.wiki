@@ -10,9 +10,9 @@ shipped.
 | Platform | Status | Notes |
 |---|---|---|
 | Windows 10/11 | Primary | Developer's main OS |
-| Linux | Supported | CMake + vcpkg, standard Qt6 packages |
-| macOS | Supported | Qt renders via Metal |
-| iOS (iPad) | Not planned | Web app approach preferred (see §10) |
+| Linux | Supported | GCC; the system's libvips through pkg-config; built and released by CI |
+| macOS | Not built | The CMake names a `.dylib`, but nothing builds or tests it |
+| iOS (iPad) | Not planned | Web app approach preferred (see [[Roadmap]]) |
 
 **No platform-specific code** in `libplatemaker`. Platform differences isolated to CMake configuration.
 
@@ -22,8 +22,9 @@ shipped.
 
 - **IDE:** VS Code with CMake Tools, C/C++, Remote-WSL extensions
 - **AI assistant:** Claude Code (VS Code extension) with Anthropic API key
-- **Windows build:** MSVC toolchain, CMake preset `windows-msvc`; MinGW via `windows-mingw`
-- **Linux build:** GCC in WSL2, CMake preset `linux-gcc` (same source tree, same `C:\` path)
+- **Windows build:** MSVC, CMake presets `msvc-debug` / `msvc-release`; MinGW via `mingw-debug` / `mingw-release`
+- **Linux build:** GCC in WSL2, CMake presets `linux-debug` / `linux-release` (same source tree, same `C:\` path)
+- **Packages:** the workflow presets `dist-{mingw,msvc,linux}-release` build and pack what CI releases (they run no tests)
 - **Source location:** Windows filesystem (`C:\`), NOT inside WSL `/home/` — required for Remote-WSL to share files correctly
 
 ---
@@ -32,10 +33,10 @@ shipped.
 
 | Library | Version | Licence | Purpose |
 |---|---|---|---|
-| libvips | ≥ 8.15 | LGPL v2.1 | Image loading, scaling (Lanczos3), saving. 8.15 floor: `ImageIO::encode` uses `VIPS_FOREIGN_KEEP_ICC`. Windows bundles 8.18; Linux uses system libvips (Ubuntu 24.04+). |
-| nlohmann/json | 3.x | MIT | Workspace JSON serialisation |
-| CMake | 3.21+ | BSD | Build system |
-| vcpkg | latest | MIT | Package management |
+| libvips | ≥ 8.15 | LGPL v2.1 | Image loading, scaling (Lanczos3), saving. 8.15 floor: `ImageIO::encode` uses `VIPS_FOREIGN_KEEP_ICC`. Windows fetches and bundles the prebuilt 8.18 web build; Linux uses system libvips (Ubuntu 24.04+). |
+| minipsd-vips | 0.4 | MIT | libvips plugin writing the PSD templates (`psdsave_layers`); fetched as its release zip, checked by hash |
+| nlohmann/json | 3.x | MIT | Workspace JSON serialisation; a system install is reused, otherwise the pinned release is fetched |
+| CMake | 3.25+ | BSD | Build system; fetches the dependencies above (FetchContent) |
 
 **libplatemaker LGPL note:** `libplatemaker` itself is LGPL 3.0. Dynamic linking required — end users must be able to relink against a modified version. Distribute as `platemaker.dll` / `libplatemaker.so`. LGPL permits monetisation (donations) as long as the library remains dynamically linked and unmodified.
 
@@ -47,8 +48,8 @@ shipped.
 
 | Platform | Format | Notes |
 |---|---|---|
-| Windows | ZIP (exe + DLLs) | Bundle `platemaker.exe` + `libvips*.dll` |
-| Linux | tarball or AppImage | `libplatemaker.so` + `platemaker` binary |
+| Windows (MinGW, MSVC) | ZIP | `bin/platemaker-cli.exe` + the library + the libvips DLLs |
+| Linux | tarball | `bin/platemaker-cli` + `libplatemaker.so` |
 
 ### libplatemaker dev package
 
@@ -57,16 +58,20 @@ Published as a GitHub Release asset alongside the CLI. The Qt GUI project fetche
 | Platform | Format | Contents |
 |---|---|---|
 | Windows (MSVC) | ZIP | `bin/platemaker.dll`, `lib/platemaker.lib`, `lib/cmake/platemaker/`, `include/` |
-| Windows (MinGW) | ZIP | `bin/platemaker.dll`, `lib/libplatemaker.dll.a`, `lib/cmake/platemaker/`, `include/` |
+| Windows (MinGW) | ZIP | `bin/libplatemaker.dll`, `lib/libplatemaker.dll.a`, `lib/cmake/platemaker/`, `include/` |
 | Linux | tarball | `lib/libplatemaker.so`, `lib/cmake/platemaker/`, `include/` |
 
-**GitHub Actions** builds all artefacts automatically on every version tag push (`v*`):
+**GitHub Actions** builds all artefacts on every pushed version tag, a bare `x.y.z` without a `v` (the
+GUI downloads its lib by that name):
 
 ```
-git tag v1.0.0 && git push --tags
-  → GitHub Actions builds Windows (MSVC + MinGW) + Linux in parallel
-  → Attaches CLI ZIPs and dev package archives to the Release
+git tag 0.6.0 && git push origin 0.6.0
+  → builds Windows (MinGW + MSVC) + Linux in parallel, with a build-provenance attestation
+  → creates the Release, its notes the version's section of docs/CHANGELOG.md
+  → attaches the CLI and dev package archives with their .sha256, then scans them on VirusTotal
 ```
+
+The how-to is `docs/GITHUB-RELEASE.md` in the library repository.
 
 ---
 

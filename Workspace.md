@@ -164,7 +164,7 @@ GUI surfaces it and warns when a cap would be exceeded. Tracked in both
 
 ### `Workspace`
 ```
-version        : int              // schema version, start at 1
+version        : int              // schema version, currently 3; older ones are migrated on load
 canvasProfiles : CanvasProfile[]  // global palette — all defined profiles
 outputProfiles : OutputProfile[]  // global palette — all defined profiles
 projects       : ProjectItem[]    // each project has its own profile selection
@@ -190,17 +190,20 @@ strip for that project is reprocessed regardless of individual file hashes.
 
 ```
 platemaker/
-├── CMakeLists.txt
-├── CMakePresets.json              # windows-msvc, linux-gcc, windows-mingw presets
-├── vcpkg.json                     # manifest: vips, nlohmann-json, gtest
-├── lib/                           # libplatemaker — Core + Infrastructure (zero Qt)
-│   ├── cmake/                     # CMake package config template
-│   ├── include/platemaker/
+├── CMakeLists.txt                 # fetches libvips (Windows), minipsd-vips, nlohmann/json
+├── CMakePresets.json              # msvc-*, mingw-*, linux-* and the dist-* release presets
+├── lib/                           # libplatemaker — Core + Infrastructure + Models (zero Qt)
+│   ├── cmake/                     # CMake package config template, third-party notices table
+│   ├── include/platemaker/        # core/, infrastructure/, models/
 │   └── src/
-├── cli/                           # platemaker binary
-├── tests/                         # Unit tests (mock ImageIO)
+├── cli/                           # the platemaker-cli binary
+├── tests/
+│   ├── lib-unit-tests/            # GoogleTest
+│   └── cli-tests/                 # pytest, driving the CLI
+├── scripts/                       # release packaging, release notes from the changelog
 └── docs/
-    └── SPECIFICATION.md
+    ├── CHANGELOG.md, TODO.md, GITHUB-RELEASE.md, …
+    └── specification/             # this wiki, as a submodule
 ```
 
 Output files:
