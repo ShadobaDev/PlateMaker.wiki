@@ -74,8 +74,8 @@ directory conventions around it.
     copy's file name) and `missing`.
 - `unpack(zipPath, folder, progress, cancel)` → the workspace file and the `PackageManifest` read back:
   - **A new folder only** — refused if it exists, so nothing is overwritten and it holds one workspace.
-  - **Whole or not at all:** into `<folder>.partial`, renamed at the end; a failure or a cancel removes
-    it (cancel returns `nullopt`). A `.partial` left by a crash is refused, not reused.
+  - **Whole or not at all:** into `<folder>.partial`, renamed at the end; a failure (a file that cannot
+    be written whole, on a full disk, among them) or a cancel removes it (cancel returns `nullopt`). A `.partial` left by a crash is refused, not reused.
   - **Nothing outside the folder:** an entry with a root or a `..`, one that is not an ordinary file, or
     two for one name (without case) is refused.
   - **It must be a package:** `package.json` names a workspace file at the root that was unpacked too.
@@ -199,6 +199,7 @@ platemaker/
 ├── cli/                           # the platemaker-cli binary
 ├── tests/
 │   ├── lib-unit-tests/            # GoogleTest
+│   ├── lib-fault-tests/           # GoogleTest, the error paths: libvips/libarchive/libc calls made to fail (Linux)
 │   └── cli-tests/                 # pytest, driving the CLI
 ├── scripts/                       # release packaging, release notes from the changelog
 └── docs/

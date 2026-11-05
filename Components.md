@@ -18,12 +18,15 @@ repository for the rule and for the two documented exceptions to it.
 - Output: `ScaledImage` (pixel buffer + original file path for provenance)
 - Algorithm: **Lanczos3** via `vips_resize()` — aspect-preserving, anti-aliased
 - Stateless and thread-safe
+- The target width is 1 to `VIPS_MAX_COORD`; any other throws `std::runtime_error`
 - Loads with `VIPS_ACCESS_RANDOM`, which caches the decoded source in RAM; the resize on top of it stays lazy. `vips_thumbnail()` (sequential access) is deliberately **not** used — it makes downstream `vips_extract_area` + tiled encoders read out of order. See the rationale block in `scaler.cpp`.
 - Consequence: the full-resolution source is what occupies memory, not the scaled result. `ScaledStrip` is what bounds how many are alive at once.
 
 #### `ScaledStrip`
 - Abstraction of the virtual tape
-- Accepts `ScaledImage` objects appended one at a time via `append()`
+- Accepts `ScaledImage` objects appended one at a time via `append()`; refuses one with no image or of
+  another width than the first (`std::invalid_argument`), and one that would make the strip taller than
+  an `int` counts (`std::length_error`)
 - Produces exactly `floor(totalHeight / sliceHeight)` full slices + 1 tail (if remainder > 0)
 - LastSlicePolicy: `CROP` | `PAD_WHITE` | `KEEP_AS_IS`
 - Tracks `SourceMap` — which input file and Y-range contributed to each output slice
@@ -67,6 +70,8 @@ struct SliceResult {
 #### `MarginCropper`
 - Input: pixel buffer + `Margins` struct (top/right/bottom/left in px)
 - Output: cropped pixel buffer (safe area only)
+- Margins must be non-negative and leave a safe area of at least 1×1 (computed in 64 bits, so huge
+  margins cannot wrap around); otherwise `std::invalid_argument`
 - Pure crop, no resampling — runs before Scaler in the margin-aware pipeline
 
 #### `TemplateGenerator`
@@ -103,7 +108,9 @@ for a consumer with no libvips of its own). The SVG form takes the document **in
 never depends on a file having been written and read back — unreliable on a synced drive immediately
 after a write.
 - Input: an output slice + its `stripTopY` + the loaded overlays; Output: the slice with overlays composited
-- `load()` decodes each `StripOverlay` bitmap once (promoted to RGBA); `apply()` composites the overlays
+- `rasterizeOverlays()` decodes each overlay once, into 8-bit sRGB RGBA whatever its colour coding
+  (greyscale, with or without alpha, or 16 bits a channel, scaled rather than clipped); `composite()`
+  composites the overlays
   whose strip-Y span intersects the slice, at `(x, y − stripTopY)`, using each overlay's `BlendMode`
   (`vips_composite2`). libvips clips a layer straddling a slice cut, so it lands on **both** adjacent
   slices; a slice no overlay touches is returned unchanged. Format-agnostic — it composites bytes, it
