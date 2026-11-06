@@ -29,6 +29,44 @@ shipped.
 
 ---
 
+## Tests and Coverage
+
+Coverage of the library (`lib/src`, `lib/include`) is measured on Linux by CI's coverage job: preset
+`linux-coverage` (unoptimised, so a decision is counted on the line it is written on), then gcovr with
+`--exclude-throw-branches --exclude-unreachable-branches --exclude-noncode-lines`. The last two drop what gcc
+counts at a lone `}`: the cleanup an exception runs on its way out, which no test can take.
+
+What only a failing libvips, libarchive or C library reaches is driven by `tests/lib-fault-tests/` (Linux
+only): the test executable defines those functions, the library binds to them, and a test makes one fail or
+return an image libvips never would.
+
+Code no test can reach carries a `GCOVR_EXCL_LINE` or `GCOVR_EXCL_START`/`STOP` marker with its reason:
+
+| What | Where | Why no test reaches it |
+|---|---|---|
+| `return` after a `switch` over every enum value | `outputFormatExtension()`, `CanvasProfile`'s field comparison | every value returns inside the `switch`; the compiler still wants a return |
+| `VIPS_INIT` failing | `ColourCorrector::applyToRgba()`, `ProcessingPipeline::decodePageToRgba()` | it fails only on a broken install, and never after it once succeeded |
+| 8 identifier collisions in a row | `id_generator.cpp` | 128 random bits; only a broken random source repeats them |
+| a slice with no parts | `ScaledStrip::buildSlice()` | the library's own invariant: `sliceAll()` asks only for slices inside the strip |
+| a lambda's closing `};` | `processingConfigSignature()` | the exception cleanup counted at a lone brace, which `--exclude-noncode-lines` misses for `};` |
+| `NLOHMANN_JSON_SERIALIZE_ENUM` | `model_json.hpp` | nlohmann's code expanded into ours; the values it maps are tested through it |
+
+Code that cannot run at all is deleted rather than marked.
+
+The job fails below 100% of lines or 90% of branches. Branches stop short of 100% (95.1% when the floor
+was set) because of what gcc counts that no test can take, and that gcovr cannot tell from a real
+decision:
+- the cleanup of a temporary on an exception's way out: a `?:` of strings, a `json{...}` list, an
+  aggregate built in place, a logging lambda;
+- whether a `catch` matches the exception's type, and the guard of a function-local `static`;
+- the `default` of a `switch` over every value of an enum, and the unordered edge of a `double ==`;
+- a few states only another platform or a race reaches: a path on another drive, a file that vanishes
+  between two reads.
+
+The floor rises with coverage and is never lowered.
+
+---
+
 ## Third-Party Dependencies
 
 | Library | Version | Licence | Purpose |

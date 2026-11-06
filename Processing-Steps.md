@@ -24,8 +24,9 @@ excludedInputUids : string[]         // input uids this grade skips (e.g. a titl
 normalised [0,1]. The effective map is `channelCurve(masterCurve(v))`. Point operations, so a
 project-wide grade equals a per-page one — which is what lets it be project-wide yet allow exclusions.
 
-**There is no master toggle: a neutral grade is no grade.** `isNeutral(cc)` — every knob at its
-no-change value and no curve points — is the single test the pipeline gates on, the staleness
+**There is no master toggle: a neutral grade is no grade.** `isNeutral(cc)` — every knob within a
+millionth (`k_neutralTolerance`, too little to move a 16-bit pixel) of its no-change value and no curve
+points — is the single test the pipeline gates on, the staleness
 signature gates on, and a consumer previewing the grade gates on, so none of them can answer "is this
 project graded" differently. It is what keeps an ungraded project byte-identical to a build without
 this step. A stored flag beside the values could disagree with them, and a consumer would then have
