@@ -107,7 +107,7 @@ Slice boundaries never need to align with source file boundaries.
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| Language | C++ 17/20 | Developer is expert; best performance for image processing |
+| Language | C++20 | Developer is expert; best performance for image processing |
 | Image processing | libvips | Multi-threaded, lazy/streaming pipeline, Lanczos3 resampling, low RAM |
 | JSON serialisation | nlohmann/json | Header-only, MIT licence, clean API |
 | Build system | CMake + CMakePresets.json | Standard for C++ cross-platform; preset per platform |
@@ -145,6 +145,34 @@ Drive creates on a Polish system — hashing an input silently returned nothing,
 stayed `Pending` after a successful render and every render redid all the work; and a
 workspace saved through an `fs::path` could never be reopened through a `std::string`. See
 `tests/lib-unit-tests/test_path_encoding.cpp`.
+
+> **A workspace is what its file says.**
+
+The library keeps no state between calls. Everything a consumer needs to resume work is in the
+`.platemaker.json` file; `.platemaker-cache/` holds only what can be rebuilt and is safe to delete.
+
+> **The library is a complete tool, but never chooses where files live.**
+
+Formats, transfers and their invariants live in the library, so the GUI and the CLI share one
+copy. Where a file is stored (an app-data folder, a recent-files list) and every piece of UI belong to
+the consumer: a library that knew about `AppData` would not port.
+
+> **The library guards its own invariants; a consumer cannot break them.**
+
+A rule that matters to every consumer is enforced inside the library, never left to the caller's
+good behaviour: presets are compiled in and cannot be edited through the API, and identifiers are
+minted by the library, not supplied by the consumer.
+
+> **One channel per datum.**
+
+Before adding a callback, a field or a return value, check whether the datum already flows
+somewhere, and enrich that structure instead. A streaming log beside a structured result is a
+different modality, not a duplicate.
+
+> **Public enums and callbacks change additively.**
+
+A value the library no longer emits stays in the enum, documented as reserved, so the behaviour it
+named can return without a second breaking change.
 
 ### CLI as First-Class Citizen
 
