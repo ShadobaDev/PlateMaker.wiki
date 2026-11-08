@@ -96,9 +96,10 @@ file byte-identical, so neither the SHA-256 pass nor the canvas/output-signature
 
 `ProjectEditor::applyProcessingResults()` therefore records `inputOrderAtRender` (the input uid sequence,
 in `order`, at render — the sibling of `canvasProfileIdsAtRender`, keyed by `uid` so a rename does not
-false-invalidate). `sanitize()` compares it via `detectInputCompositionChange()` and, on a mismatch,
-marks **every** output `Desynchronized` (the whole strip moved); callers fold the same signal into their
-"config changed" decision so the *full* render path runs and refreshes the baseline. A project rendered
+false-invalidate). `detectInputCompositionChange()` compares it, and on a mismatch
+`detectFileStaleness()` reports **every** output out of sync (the whole strip moved);
+`detectStaleness()` folds the same signal into its "configuration changed" verdict, so the *full* render
+path runs and refreshes the baseline. A project rendered
 before this field existed has its baseline **backfilled** by `WorkspaceSerializer::load()` from the
 outputs' `sourceMap` provenance, so a pre-existing reorder is caught without a spurious re-render.
 
@@ -127,8 +128,13 @@ profile that now matches a previously-unmatched page (`"" → id`), a removed or
 in-place margin edit (same id, different fingerprint). Crucially the re-match considers **only the
 project's assigned (effective) profiles**, never workspace-only ones — an unlinked same-size profile
 returns `FoundInWorkspaceOnly` at render (the page is rendered without margins), so adding it must not, and
-does not, desync the project. `sanitize()` marks exactly the affected inputs and the slices they fed
-(`Desynchronized`).
+does not, desync the project. `detectFileStaleness()` reports exactly the affected inputs and the slices
+they fed.
+
+None of this is written as a status. `sanitize()` records disk facts only (Missing, Modified, Processed,
+Done…); a configuration change touches no file, so it is answered by the queries on every call, and an
+edit and its undo are both reflected without anything to reset. A consumer showing a file as out of sync
+lays the query over the recorded status, and only over a clean one: a disk fact is more specific.
 
 The single W×H rule is `Models::canvasSizeMatches()`, shared by the matcher and this re-match so the two
 can never drift. A page with **no recorded dimensions** (a legacy record rendered before dimensions were
@@ -170,8 +176,8 @@ resolve to the same profile as before.  The second overload reports the collisio
 reported, being unambiguous.
 
 After a separation, which of the two profiles a project actually rendered with is unknowable
-from the id alone.  It is not guessed: `ProjectEditor::sanitize()` settles it exactly, by
-comparing the `canvasRenderFingerprint()` recorded per input at render time.
+from the id alone.  It is not guessed: `ProjectItem::detectCanvasConfigChange()` settles it exactly,
+by comparing the `canvasRenderFingerprint()` recorded per input at render time.
 
 ##### Output profile presets
 
