@@ -41,6 +41,11 @@ slice to build a thumbnail while a re-render overwrites it (which on Windows fai
   publish cannot complete, `save()` throws `OutputLockedError`, which the pipeline reports as
   `ProcessingErrorCode::OutputLocked`. The library **does not** retry — retry policy belongs to the
   consumer.
+- **G5 — Recording a render reads no file.** The run hashes each input right after it reads the page
+  (`AppliedCanvasProfile::sha256`) and each slice as it writes it (`ProcessingSliceRecord::outputSha256`),
+  on the caller's thread. `ProjectEditor::applyProcessingResults()` takes every hash from the outcome, so
+  a consumer can call it on its UI thread; the hash describes the content that was rendered, not what
+  is on disk by the time the run ends.
 
 **The consumer is responsible for**
 - **C1** — Treating `onSliceSaved(path)` as the single "ready" signal: never read `path` before it, or
