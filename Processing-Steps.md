@@ -41,9 +41,17 @@ sha256     : string     // content hash — feeds dedup + staleness
 x, y       : int        // top-left placement, in the pixels the overlay was authored at
 enabled    : bool       // per-overlay toggle
 blend      : BlendMode  // Over (default) | Multiply | Screen | Overlay | Darken | Lighten
+content    : string     // the consumer's own description of the asset, a JSON object; empty for none
 ```
 Positioned in the continuous strip's coordinates, so one overlay can straddle a slice cut and lands on
 both slices (§7). Treated as a resource inventory parallel to input files (see `ProjectItem`).
+
+**The content is the consumer's, and the library never reads it.** It is what the consumer needs to edit
+the asset again (a bubble's shape, line and words), kept in the workspace file beside the placement it
+belongs to, so the asset can be derived from it and the two are saved, packed and restored together. The
+file embeds it as a JSON object under `content`; text that is not one is not written, and a value that is
+not one is not read, so a consumer gets back an object or nothing. It takes no part in staleness or in the
+processing signature: the asset's `sha256` is what a render depends on.
 
 **Raster or vector.** libvips dispatches on content, so a PNG loads through its own loader and an SVG
 through librsvg; neither the compositor nor its caller has to know which arrived. A vector asset is the
