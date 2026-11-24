@@ -41,6 +41,7 @@ sha256     : string     // content hash — feeds dedup + staleness
 x, y       : int        // top-left placement, in the pixels the overlay was authored at
 enabled    : bool       // per-overlay toggle
 blend      : BlendMode  // Over (default) | Multiply | Screen | Overlay | Darken | Lighten
+role       : OverlayRole // Overlay (default, drawn) | Mask (hides the overlays below it)
 content    : string     // the consumer's own description of the asset, a JSON object; empty for none
 ```
 Positioned in the continuous strip's coordinates, so one overlay can straddle a slice cut and lands on
@@ -52,6 +53,17 @@ belongs to, so the asset can be derived from it and the two are saved, packed an
 file embeds it as a JSON object under `content`; text that is not one is not written, and a value that is
 not one is not read, so a consumer gets back an object or nothing. It takes no part in staleness or in the
 processing signature: the asset's `sha256` is what a render depends on.
+
+**A mask hides the overlays below it.** An overlay whose `role` is `Mask` is never drawn: its asset's alpha
+is how much it hides of every overlay **before** it in composite order, where their boxes meet (wholly where
+it is opaque, partly where it is partly so). The pages and the overlays after it are untouched, and a disabled
+mask hides nothing. `rasterizeOverlays()` applies it once, to the rasterised overlays (each keeps its alpha
+times one less the mask's), so the slice loop never sees it and a mask across a slice cut needs nothing more.
+An SVG mask may draw what it covers hidden, in a group of class `platemaker-coverage`
+(`Models::k_maskCoverageClass`) with `opacity="0"`: the library rasterises a mask with a stylesheet that shows
+that class, so it sees the coverage, while a viewer or a library that does not know masks sees a transparent
+image rather than a black shape. A raster mask's alpha is read as it is. The role is written to the file, and
+enters the processing signature, only for a mask, so a workspace with none is unchanged.
 
 **Raster or vector.** libvips dispatches on content, so a PNG loads through its own loader and an SVG
 through librsvg; neither the compositor nor its caller has to know which arrived. A vector asset is the
