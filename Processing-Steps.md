@@ -41,7 +41,9 @@ sha256     : string     // content hash — feeds dedup + staleness
 x, y       : int        // top-left placement, in the pixels the overlay was authored at
 enabled    : bool       // per-overlay toggle
 blend      : BlendMode  // Over (default) | Multiply | Screen | Overlay | Darken | Lighten
-role       : OverlayRole // Overlay (default, drawn) | Mask (hides the overlays below it)
+role       : OverlayRole // Overlay (default, drawn) | Mask (hides the overlays below it) | Censor (obscures what is below it)
+censor     : CensorEffect // a censor's: Pixelate | Blur
+censorSizeFrac : double // a censor's block or sigma, as a fraction of the target width
 content    : string     // the consumer's own description of the asset, a JSON object; empty for none
 ```
 Positioned in the continuous strip's coordinates, so one overlay can straddle a slice cut and lands on
@@ -64,6 +66,22 @@ An SVG mask may draw what it covers hidden, in a group of class `platemaker-cove
 that class, so it sees the coverage, while a viewer or a library that does not know masks sees a transparent
 image rather than a black shape. A raster mask's alpha is read as it is. The role is written to the file, and
 enters the processing signature, only for a mask, so a workspace with none is unchanged.
+
+**A censor obscures what is below it.** An overlay whose `role` is `Censor` is not drawn either: in its place in
+composite order it draws a **patch**, what is below it (the strip and the overlays before it) obscured by its
+effect where its asset covers it, wholly where the asset is opaque and partly where it is partly so. *Pixelate*
+makes blocks `censorSizeFrac` of the target width across, each the mean of its pixels, on a grid laid from the
+strip's top-left, so a censor moved by a pixel does not shift its blocks; *Blur* is a Gaussian of that sigma. A
+size under a pixel obscures nothing, and the censor is skipped. Its asset covers as a mask's does (the coverage
+class), so a library or a viewer that does not know censors sees nothing there. The patch is made in
+`rasterizeOverlays()`, before slicing, while every page is still held: it reads the strip round the censor's box
+(`ScaledStrip::span()`) as far as the effect reaches, the strip's edge rows and columns repeated past its edges,
+composites the overlays before it onto that, applies the effect and keeps the result as one more rasterised
+overlay. So a censor across a slice cut lands on both slices as any overlay does, a censor above another sees the
+first's patch, and a mask after it cuts it as any overlay (what is below it then shows as it is). A consumer
+showing a censor applies the same effect to its own pixels through `obscureRgba()`, giving it the strip position
+of its image for Pixelate's grid. The effect and its size are written to the file, and enter the processing
+signature, only for a censor.
 
 **Raster or vector.** libvips dispatches on content, so a PNG loads through its own loader and an SVG
 through librsvg; neither the compositor nor its caller has to know which arrived. A vector asset is the
