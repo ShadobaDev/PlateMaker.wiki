@@ -44,6 +44,7 @@ blend      : BlendMode  // Over (default) | Multiply | Screen | Overlay | Darken
 role       : OverlayRole // Overlay (default, drawn) | Mask (hides the overlays below it) | Censor (obscures what is below it)
 censor     : CensorEffect // a censor's: Pixelate | Blur
 censorSizeFrac : double // a censor's block or sigma, as a fraction of the target width
+groupUid   : uid        // the OverlayGroup it is in; empty for none
 content    : string     // the consumer's own description of the asset, a JSON object; empty for none
 ```
 Positioned in the continuous strip's coordinates, so one overlay can straddle a slice cut and lands on
@@ -83,6 +84,19 @@ showing a censor applies the same effect to its own pixels through `obscureRgba(
 of its image for Pixelate's grid. The effect and its size are written to the file, and enter the processing
 signature, only for a censor.
 
+**A group gathers overlays, and is the reach of the masks in it.** `ProjectItem` keeps a list of
+`OverlayGroup`s (`uid` minted by `addOverlayGroup()`, `name`, `enabled`, `collapsed`), and an overlay names the
+one it is in (`groupUid`). A mask in a group cuts only the overlays of that group before it; a mask in no group
+cuts every overlay before it, those in groups included: a group limits a mask's reach outwards, not inwards. A
+censor obscures what is below it whatever the groups, and a mask cuts a censor only as it cuts any overlay. A muted
+group's overlays are not composited; each keeps its own `enabled`, so unmuting the group gives back what was muted
+before. An overlay naming a group the project does not have is in no group, and the uid is kept, as an anchor to a
+missing page is. The library does not require a group's overlays to stand together in composite order. `name` and
+`collapsed` are the consumer's, never read. `resolveOverlayAnchors()` reads the groups once, through
+`groupOf()`, as the processing signature does, so the two cannot disagree; the groups reach the render as
+`RenderRequest::overlayGroups`. The groups and an overlay's `groupUid` are written to the file, and an overlay's
+group enters the signature, only when there are any, so a workspace with none is unchanged.
+
 **Raster or vector.** libvips dispatches on content, so a PNG loads through its own loader and an SVG
 through librsvg; neither the compositor nor its caller has to know which arrived. A vector asset is the
 better choice for authored text and bubbles, because it answers a re-profiled chapter with a genuine
@@ -102,7 +116,7 @@ size wants.
 Two optional, non-destructive steps hook into the pipeline at **two distinct seams**, in two different
 coordinate spaces (mirroring DaVinci Resolve's Color page vs Fusion). Both are **opt-in / default-off**,
 so a project that uses neither renders byte-identically to a build without them, and both are passed to
-the pipeline as `RenderRequest` fields (`colourCorrection`, `stripOverlays`).
+the pipeline as `RenderRequest` fields (`colourCorrection`, `stripOverlays`, `overlayGroups`).
 
 - **Page domain — colour correction.** Between `scale` and `strip.append`, for each input **not** in
   `colourCorrection.excludedInputUids`: `ImageIO::decode(convertToSRGB = iccToSRGB)` then

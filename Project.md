@@ -49,13 +49,16 @@ pages             : PageItem[]  // ordered input images
 processedFiles    : ProcessedFileRecord[]
 colourCorrection  : ColourCorrection  // optional per-page grade (page domain); disabled by default
 stripOverlays     : StripOverlay[]    // optional text/bubble overlays (strip domain); a lib-owned inventory
+overlayGroups     : OverlayGroup[]    // optional groups of overlays, each a mask's reach (Processing-Steps)
 processingSignature : string          // fingerprint of the two steps at last render (staleness axis, §7)
 stripDirty        : bool
 ```
 
 **Overlays are a lib-owned inventory, parallel to input files.** The consumer creates the RGBA bitmap;
 the library inventories it: `ProjectItem::addOverlay(path, x, y, blend)` mints the `ovl-…` uid, hashes
-the bitmap and **dedups identical content** by sha256, `removeOverlay(uid)` drops one. The field is
+the bitmap and **dedups identical content** by sha256, `removeOverlay(uid)` drops one. Groups are kept the same
+way: `addOverlayGroup(name)` mints the `grp-…` uid, `removeOverlayGroup(uid)` drops one and leaves its overlays
+in no group (removing them too is the consumer's: `removeOverlay()` each). The field is
 private, read through `getStripOverlays()` (const + mutable, like `getInputImages()`). Files are
 referenced by path and never copied — the same self-containment level as input files. Colour correction
 carries no binary artifact (pure numbers), so it is fully contained in the workspace JSON.
