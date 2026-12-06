@@ -16,6 +16,9 @@ directory conventions around it.
 - Reads and writes `Workspace` to/from JSON via nlohmann/json
 - File includes a `"version"` field (start at `1`) for future migration
 - On load: if version < current, run migration chain
+- On load: identifier collisions are repaired, the first holder keeping its identifier: profiles sharing an
+  id ([Canvas-Profiles](Canvas-Profiles)) and projects sharing a name ([Project](Project)). Each is reported in
+  `WorkspaceRepairReport`.
 - Persists `processedFiles` map (SHA-256 + sourceMap) for incremental processing
 - **Paths relative to the workspace file.** The model holds every path absolute; the relative form exists
   only in the file, translated by the serializer — the one piece of code that knows where the file is —

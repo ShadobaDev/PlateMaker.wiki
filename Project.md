@@ -35,7 +35,8 @@ single virtual strip, sharing one output profile and a curated list of canvas pr
 
 ```
 uid               : uid         // stable local identifier
-name              : string      // user-facing label, e.g. "Chapter 01"
+name              : string      // user-facing label, e.g. "Chapter 01"; unique in its workspace
+                                //   (the CLI picks a project by it), see below
 inputDirectory    : string      // folder inputs were last scanned from (not authoritative — each
                                 //   input carries its own path); CLI project-match key + GUI dialog default
 outputDirectory   : string      // where output slices are written
@@ -53,6 +54,13 @@ overlayGroups     : OverlayGroup[]    // optional groups of overlays, each a mas
 processingSignature : string          // fingerprint of the two steps at last render (staleness axis, §7)
 stripDirty        : bool
 ```
+
+**A project's name is unique in its workspace,** compared exactly: the CLI picks a project by its name
+(`--project NAME`), so a second of one name could never be picked. `WorkspaceEditor` keeps it so:
+`addProject()`, `duplicateProject()` and `renameProject()` store `uniqueProjectName(name)`, the name itself
+when free, otherwise the first free of `<name> (2)`, `<name> (3)`… A consumer that wants to refuse a taken
+name instead (the CLI does) asks `projectNameTaken()` first. A file read with two projects of one name keeps
+the first's and renames the later one, reported in `WorkspaceRepairReport::projects`.
 
 **Overlays are a lib-owned inventory, parallel to input files.** The consumer creates the RGBA bitmap;
 the library inventories it: `ProjectItem::addOverlay(path, x, y, blend)` mints the `ovl-…` uid, hashes
