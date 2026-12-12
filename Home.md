@@ -7,7 +7,7 @@ end-user manual for the Platemaker application lives in the
 Split out of a single 1225-line document once it stopped being readable end to end. The four
 **foundations** are the intended reading order; everything else is reference you consult.
 
-**Applies to:** libplatemaker 0.7.0 and the `platemaker` CLI.
+**Applies to:** libplatemaker 0.7.1 and the `platemaker` CLI.
 
 ## The four foundations
 

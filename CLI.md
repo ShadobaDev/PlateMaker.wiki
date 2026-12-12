@@ -39,6 +39,7 @@ platemaker workspace export               --workspace FILE --out PACKAGE.platema
 platemaker project create  --workspace FILE --name NAME [--input DIR] [--output DIR]
 platemaker project mod     --workspace FILE --name NAME [--new-name N] [--input DIR] [--output DIR]
                       [--add-canvas-profile NAME] [--rm-canvas-profile NAME] [--output-profile ID]
+platemaker project duplicate --workspace FILE --name NAME --new-name N [--output DIR]
 platemaker project rm      --workspace FILE --name NAME
 platemaker project status  --workspace FILE --name NAME
 platemaker process --workspace FILE
@@ -80,6 +81,10 @@ page, overlay and template it uses, in one zip that opens elsewhere as is, with 
 manifest. No outputs — rendering the package reproduces them byte for byte. A missing file is a warning
 naming it, not an error. The CLI packs what the model names; fonts and the pictures behind lettered
 pictures are the GUI's to add, so the manifest records `"editable": false`.
+
+**project create / mod --new-name / duplicate** — A project is picked by its name, so a name another project
+of the workspace has is refused (exit `1`). `process --input DIR` makes a project named after the folder: when
+that name is taken, it is the first free of `<name> (2)`, `<name> (3)`… (see [[Project]]).
 
 **Canvas profile matching during `process`:**  
 See §7.5 for the full algorithm.  In summary: for each input image the library searches
