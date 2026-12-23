@@ -63,10 +63,10 @@ it is opaque, partly where it is partly so). The pages and the overlays after it
 mask hides nothing. `rasterizeOverlays()` applies it once, to the rasterised overlays (each keeps its alpha
 times one less the mask's), so the slice loop never sees it and a mask across a slice cut needs nothing more.
 An SVG mask may draw what it covers hidden, in a group of class `platemaker-coverage`
-(`Models::k_maskCoverageClass`) with `opacity="0"`: the library rasterises a mask with a stylesheet that shows
-that class, so it sees the coverage, while a viewer or a library that does not know masks sees a transparent
-image rather than a black shape. A raster mask's alpha is read as it is. The role is written to the file, and
-enters the processing signature, only for a mask, so a workspace with none is unchanged.
+(`Models::k_maskCoverageClass`) with `opacity="0"`: the library rasterises a mask with a CSS rule that shows
+that class, added to the text it read (the file is not changed, and must be uncompressed), so it sees the
+coverage, while a viewer or a library that does not know masks sees a transparent image rather than a black
+shape. A raster mask's alpha is read as it is. The role is written to the file, and enters the processing signature, only for a mask, so a workspace with none is unchanged.
 
 **A censor obscures what is below it.** An overlay whose `role` is `Censor` is not drawn either: in its place in
 composite order it draws a **patch**, what is below it (the strip and the overlays before it) obscured by its
