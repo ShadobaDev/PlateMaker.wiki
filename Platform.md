@@ -40,12 +40,15 @@ What only a failing libvips, libarchive or C library reaches is driven by `tests
 only): the test executable defines those functions, the library binds to them, and a test makes one fail or
 return an image libvips never would.
 
+`tests/lib-start-tests/` makes the library's first call from several threads at once, through each of its entries
+into libvips. It links no libvips, as a consumer, and CTest runs each case in a process of its own.
+
 Code no test can reach carries a `GCOVR_EXCL_LINE` or `GCOVR_EXCL_START`/`STOP` marker with its reason:
 
 | What | Where | Why no test reaches it |
 |---|---|---|
 | `return` after a `switch` over every enum value | `outputFormatExtension()`, `CanvasProfile`'s field comparison | every value returns inside the `switch`; the compiler still wants a return |
-| `VIPS_INIT` failing | `ColourCorrector::applyToRgba()`, `ProcessingPipeline::decodePageToRgba()`, `StripOverlayCompositor`'s loading (`ensureVips()`) | it fails only on a broken install, and never after it once succeeded |
+| `VIPS_INIT` failing | `startVips()` | it fails only on a broken install |
 | 8 identifier collisions in a row | `id_generator.cpp` | 128 random bits; only a broken random source repeats them |
 | a slice with no parts | `ScaledStrip::buildSlice()` | the library's own invariant: `sliceAll()` asks only for slices inside the strip |
 | a lambda's closing `};` | `processingConfigSignature()` | the exception cleanup counted at a lone brace, which `--exclude-noncode-lines` misses for `};` |

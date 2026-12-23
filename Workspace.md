@@ -202,6 +202,7 @@ platemaker/
 ├── cli/                           # the platemaker-cli binary
 ├── tests/
 │   ├── lib-unit-tests/            # GoogleTest
+│   ├── lib-start-tests/           # GoogleTest, the first use of libvips from several threads
 │   ├── lib-fault-tests/           # GoogleTest, the error paths: libvips/libarchive/libc calls made to fail (Linux)
 │   └── cli-tests/                 # pytest, driving the CLI
 ├── scripts/                       # release packaging, release notes from the changelog

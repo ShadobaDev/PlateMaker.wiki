@@ -46,6 +46,9 @@ slice to build a thumbnail while a re-render overwrites it (which on Windows fai
   on the caller's thread. `ProjectEditor::applyProcessingResults()` takes every hash from the outcome, so
   a consumer can call it on its UI thread; the hash describes the content that was rendered, not what
   is on disk by the time the run ends.
+- **G6 — libvips started by the library, once.** A consumer starts nothing, and its first calls may come from
+  several threads at once: the first to need libvips starts it and the others wait (`startVips()`, called
+  wherever the library makes its first image).
 
 **The consumer is responsible for**
 - **C1** — Treating `onSliceSaved(path)` as the single "ready" signal: never read `path` before it, or
