@@ -100,7 +100,8 @@ cropping (standard pipeline).
 
 **`--start-index N`:** output numbering starts at N (default 1), e.g. `--start-index 5` → `output_005.png, output_006.png …`
 
-Human-readable progress always goes to **stderr**.
+Human-readable progress always goes to **stderr**, and so does a warning for each overlay the render left out (its
+file is missing, say), with `--json` too. The exit code stays 0.
 
 ### Qt GUI — `platemaker-gui` *(separate repository)*
 

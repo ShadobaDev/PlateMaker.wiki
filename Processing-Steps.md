@@ -68,12 +68,17 @@ that class, added to the text it read (the file is not changed, and must be unco
 coverage, while a viewer or a library that does not know masks sees a transparent image rather than a black
 shape. A raster mask's alpha is read as it is. The role is written to the file, and enters the processing signature, only for a mask, so a workspace with none is unchanged.
 
+**What cannot be drawn is said.** An overlay that cannot be loaded (its file missing, or broken) or a mask or
+censor that cannot be applied does not stop the render: the slices are made without it, and `onLog` gets a warning
+with the overlay's uid, its file and the reason, as for an overlay whose page is not in the render. A consumer that
+can tell before rendering that a file is missing should say so there, a censor's above all.
+
 **A censor obscures what is below it.** An overlay whose `role` is `Censor` is not drawn either: in its place in
 composite order it draws a **patch**, what is below it (the strip and the overlays before it) obscured by its
 effect where its asset covers it, wholly where the asset is opaque and partly where it is partly so. *Pixelate*
 makes blocks `censorSizeFrac` of the target width across, each the mean of its pixels, on a grid laid from the
 strip's top-left, so a censor moved by a pixel does not shift its blocks; *Blur* is a Gaussian of that sigma. A
-size under a pixel obscures nothing, and the censor is skipped. Its asset covers as a mask's does (the coverage
+size under a pixel obscures nothing, and the censor is skipped, as one off the strip is. Its asset covers as a mask's does (the coverage
 class), so a library or a viewer that does not know censors sees nothing there. The patch is made in
 `rasterizeOverlays()`, before slicing, while every page is still held: it reads the strip round the censor's box
 (`ScaledStrip::span()`) as far as the effect reaches, the strip's edge rows and columns repeated past its edges,
