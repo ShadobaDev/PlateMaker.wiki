@@ -122,7 +122,8 @@ createBlank(canvasProfile.canvasSize, backgroundColour)
   → drawSliceLines(outputProfile.sliceHeight, scaleFactor)  // compiled out for now
   → save(outputPath, TemplateGenerator::optionsFor(canvasProfile))
        PNG: one image at canvasProfile.dpi
-       PSD: layer "Template" (+ empty "Layer" if templateSettings.emptyLayer), canvasProfile.dpi,
+       PSD: layer "Template", then the caller's TemplateOptions::layers, bottom first, then an empty
+            "Layer" if templateSettings.emptyLayer; canvasProfile.dpi,
             written by minipsd's libvips plugin (psdsave_layers); a side is capped at 30000 px
 ```
 A template's signature (`canvasSignature()`) covers the canvas, the template colours, `dpi` and the
